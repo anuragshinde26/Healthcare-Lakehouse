@@ -1,0 +1,1 @@
+-- Athena DDL that registers the Gold tables in the Glue Data Catalog. TODO after Gold exists.

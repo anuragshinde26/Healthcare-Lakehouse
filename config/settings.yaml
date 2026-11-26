@@ -1,0 +1,13 @@
+# One place for project-wide settings. Do not put keys or secrets here.
+bucket: healthcare-lakehouse-anurag-4821
+region: ap-southeast-2
+samples: [1, 2, 3]
+glue_role: GlueLakehouseRole
+prefixes:
+  raw: raw
+  bronze: bronze
+  silver: silver
+  quarantine: quarantine
+  gold: gold
+  athena_results: athena-results
+  scripts: scripts

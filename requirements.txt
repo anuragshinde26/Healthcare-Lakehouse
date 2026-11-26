@@ -1,0 +1,6 @@
+# Local work only (prototype and tests). Glue provides its own PySpark and boto3.
+pandas
+duckdb
+pyarrow
+pyyaml
+pytest

@@ -1,0 +1,2 @@
+-- Same query run on CSV, Parquet and partitioned Parquet versions of one table.
+-- Record data scanned, run time and cost for each in tests/results/. TODO.

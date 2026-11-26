@@ -1,0 +1,22 @@
+# Per-table facts used by the Silver and Gold jobs.
+# TODO: fill key, date and amount columns after checking the real CSV headers (data_dictionary).
+beneficiary_summary:
+  keys: [desynpuf_id, source_year]   # TODO confirm; one row per patient per year
+  date_columns: []                   # TODO
+  amount_columns: []                 # TODO
+inpatient_claims:
+  keys: [clm_id]                     # TODO confirm
+  date_columns: []                   # TODO admission, discharge, claim from/thru
+  amount_columns: []                 # TODO payment amounts
+outpatient_claims:
+  keys: [clm_id]
+  date_columns: []
+  amount_columns: []
+carrier_claims:
+  keys: [clm_id]
+  date_columns: []
+  amount_columns: []
+prescription_drug_events:
+  keys: [pde_id]                     # TODO confirm
+  date_columns: []
+  amount_columns: []

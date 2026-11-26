@@ -1,0 +1,2 @@
+rule_id,table,check,columns,severity,reason_text
+IP_001,inpatient_claims,discharge date is not before admission date,"clm_admsn_dt, nch_bene_dschrg_dt",reject,Discharge before admission
