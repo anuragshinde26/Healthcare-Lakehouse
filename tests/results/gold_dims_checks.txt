@@ -1,0 +1,31 @@
+# File: tests/results/gold_dims_checks.txt
+# What it shows: sanity checks for gold_dim_beneficiary and gold_dim_date.
+# Assumption: source chronic-condition flag 1 = condition present, 2 = no (confirm in the Data User Guide).
+== row count: silver vs gold (silver_rows|gold_rows) ==
+silver_rows|gold_rows
+1031348|1031348
+== flag check, sample 1 year 2008 (chf|diabetes; expect 33155|44060) ==
+chf|diabetes
+33155|44060
+== condition_count distribution, sample 1 year 2008 ==
+condition_count|n
+0|45077
+1|13613
+2|13062
+3|11674
+4|10061
+5|8179
+6|6228
+7|4360
+8|2556
+9|1133
+10|363
+11|46
+== dim_date range and rows ==
+_col0|_col1|_col2
+2007-01-01|2011-12-31|1826
+== age range per year ==
+bene_year|_col1|_col2
+2008|25|99
+2009|26|100
+2010|27|101
