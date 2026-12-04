@@ -1,0 +1,13 @@
+table|sample_id|rule_id|reason_text|rows
+inpatient_claims|1|IP_004|payment amount negative or not numeric|55
+inpatient_claims|1|IP_005|claim start date missing or outside 2008-2010|292
+inpatient_claims|2|IP_004|payment amount negative or not numeric|58
+inpatient_claims|2|IP_005|claim start date missing or outside 2008-2010|264
+inpatient_claims|3|IP_004|payment amount negative or not numeric|72
+inpatient_claims|3|IP_005|claim start date missing or outside 2008-2010|315
+outpatient_claims|1|OP_002|claim start date missing or outside 2008-2010|11565
+outpatient_claims|1|OP_003|payment amount negative or not numeric|2561
+outpatient_claims|2|OP_002|claim start date missing or outside 2008-2010|11531
+outpatient_claims|2|OP_003|payment amount negative or not numeric|2551
+outpatient_claims|3|OP_002|claim start date missing or outside 2008-2010|11472
+outpatient_claims|3|OP_003|payment amount negative or not numeric|2610

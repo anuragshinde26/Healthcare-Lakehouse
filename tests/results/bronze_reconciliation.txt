@@ -1,0 +1,19 @@
+# File: tests/results/bronze_reconciliation.txt
+# What it shows: row counts of the raw CSV tables vs the Bronze tables, per table and sample. Columns: table|sample_id|raw_rows|bronze_rows|match. Every match must be true.
+table|sample_id|raw_rows|bronze_rows|match
+beneficiary_summary|1|343644|343644|true
+beneficiary_summary|2|343858|343858|true
+beneficiary_summary|3|343846|343846|true
+inpatient_claims|1|66773|66773|true
+inpatient_claims|2|66494|66494|true
+inpatient_claims|3|66672|66672|true
+outpatient_claims|1|790790|790790|true
+outpatient_claims|2|792562|792562|true
+outpatient_claims|3|792415|792415|true
+prescription_drug_events|1|5552421|5552421|true
+prescription_drug_events|2|5561154|5561154|true
+prescription_drug_events|3|5557147|5557147|true
+carrier_claims|1|4741335|4741335|true
+carrier_claims|2|4745914|4745914|true
+carrier_claims|3|4745604|4745604|true
+

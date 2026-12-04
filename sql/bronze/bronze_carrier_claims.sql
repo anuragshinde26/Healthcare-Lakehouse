@@ -1,4 +1,7 @@
-﻿-- Bronze for carrier_claims: raw CSV -> Parquet, every column kept as text.
+-- File: sql/bronze/bronze_carrier_claims.sql
+-- What it does: builds the Bronze table. Copies the raw CSV into Parquet, all columns kept as text, plus source_file, load_ts, batch_id and sample_id. Sample 1 uses CTAS; Samples 2 and 3 are added with INSERT INTO.
+
+-- Bronze for carrier_claims: raw CSV -> Parquet, every column kept as text.
 -- Sample 1, batch b001, created with CTAS. For Samples 2 and 3, run the INSERT version below.
 CREATE TABLE bronze_carrier_claims
 WITH (format='PARQUET', parquet_compression='SNAPPY',
@@ -156,3 +159,4 @@ WHERE sample_id = 1;
 
 -- Later samples (change batch_id and sample_id, run once per sample):
 -- INSERT INTO bronze_carrier_claims SELECT <same column list>, "$path", cast(current_timestamp AS timestamp), 'b002', sample_id FROM raw_carrier_claims WHERE sample_id = 2;
+

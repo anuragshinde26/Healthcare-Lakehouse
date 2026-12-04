@@ -1,0 +1,13 @@
+
+== raw ==
+Total Objects: 24
+   Total Size: 8.7 GiB
+== bronze ==
+Total Objects: 57
+   Total Size: 1.4 GiB
+== silver ==
+Total Objects: 33
+   Total Size: 1.5 GiB
+== quarantine ==
+Total Objects: 6
+   Total Size: 1.9 MiB
