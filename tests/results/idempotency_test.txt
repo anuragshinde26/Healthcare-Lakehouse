@@ -1,0 +1,24 @@
+# File: tests/results/idempotency_test.txt
+# What it does: evidence that re-running the pipeline (raw/_DONE trigger) with Bronze steps added no rows and no new batches.
+Run: execution (lakehouse-pipeline): lakehouse-pipeline:2e689ee6-4086-4de9-91e8-634785b40375
+Status: SUCCEEDED
+Bronze steps in run: 5
+Counts identical to before: True
+
+Bronze counts after the run:
+tbl|sample_id|batch_id|n
+beneficiary_summary|1|b001|343644
+beneficiary_summary|2|b002|343858
+beneficiary_summary|3|b003|343846
+carrier_claims|1|b001|4741335
+carrier_claims|2|b002|4745914
+carrier_claims|3|b003|4745604
+inpatient_claims|1|b001|66773
+inpatient_claims|2|b002|66494
+inpatient_claims|3|b003|66672
+outpatient_claims|1|b001|790790
+outpatient_claims|2|b002|792562
+outpatient_claims|3|b003|792415
+prescription_drug_events|1|b001|5552421
+prescription_drug_events|2|b002|5561154
+prescription_drug_events|3|b003|5557147

@@ -1,0 +1,42 @@
+-- File: sql/bronze/incremental/bronze_insert_beneficiary_summary.sql
+-- What it does: adds every raw sample not yet in bronze_beneficiary_summary; batch_id comes from the sample number, so a second run adds nothing.
+INSERT INTO bronze_beneficiary_summary
+SELECT
+  desynpuf_id,
+  bene_birth_dt,
+  bene_death_dt,
+  bene_sex_ident_cd,
+  bene_race_cd,
+  bene_esrd_ind,
+  sp_state_code,
+  bene_county_cd,
+  bene_hi_cvrage_tot_mons,
+  bene_smi_cvrage_tot_mons,
+  bene_hmo_cvrage_tot_mons,
+  plan_cvrg_mos_num,
+  sp_alzhdmta,
+  sp_chf,
+  sp_chrnkidn,
+  sp_cncr,
+  sp_copd,
+  sp_depressn,
+  sp_diabetes,
+  sp_ischmcht,
+  sp_osteoprs,
+  sp_ra_oa,
+  sp_strketia,
+  medreimb_ip,
+  benres_ip,
+  pppymt_ip,
+  medreimb_op,
+  benres_op,
+  pppymt_op,
+  medreimb_car,
+  benres_car,
+  pppymt_car,
+  "$path",
+  cast(current_timestamp AS timestamp),
+  'b' || lpad(cast(sample_id AS varchar), 3, '0'),
+  sample_id
+FROM raw_beneficiary_summary
+WHERE sample_id NOT IN (SELECT DISTINCT sample_id FROM bronze_beneficiary_summary);

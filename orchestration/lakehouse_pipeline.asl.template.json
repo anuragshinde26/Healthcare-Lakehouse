@@ -1,6 +1,6 @@
 {
-    "Comment":  "Lakehouse: rebuild Silver, check, rebuild Gold, check, notify. Stops and emails on any failure.",
-    "StartAt":  "Silver_beneficiary_summary",
+    "Comment":  "Lakehouse: add new Bronze samples, rebuild Silver, check, rebuild Gold, check, notify. Stops and emails on any failure.",
+    "StartAt":  "Bronze_beneficiary_summary",
     "States":  {
                    "Silver_beneficiary_summary":  {
                                                       "Type":  "Task",
@@ -808,6 +808,236 @@
                                           "Type":  "Fail",
                                           "Error":  "PipelineFailed",
                                           "Cause":  "A step failed. See the alert email and the execution history."
-                                      }
+                                      },
+                   "Bronze_beneficiary_summary":  {
+                                                      "Type":  "Task",
+                                                      "Resource":  "arn:aws:states:::lambda:invoke",
+                                                      "Parameters":  {
+                                                                         "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                         "Payload":  {
+                                                                                         "sql_key":  "scripts/sql/bronze_incremental/bronze_insert_beneficiary_summary.sql"
+                                                                                     }
+                                                                     },
+                                                      "ResultSelector":  {
+                                                                             "result.$":  "$.Payload"
+                                                                         },
+                                                      "ResultPath":  "$.last",
+                                                      "TimeoutSeconds":  1000,
+                                                      "Retry":  [
+                                                                    {
+                                                                        "ErrorEquals":  [
+                                                                                            "Lambda.ServiceException",
+                                                                                            "Lambda.AWSLambdaException",
+                                                                                            "Lambda.SdkClientException",
+                                                                                            "Lambda.TooManyRequestsException"
+                                                                                        ],
+                                                                        "IntervalSeconds":  5,
+                                                                        "MaxAttempts":  3,
+                                                                        "BackoffRate":  2
+                                                                    },
+                                                                    {
+                                                                        "ErrorEquals":  [
+                                                                                            "RuntimeError"
+                                                                                        ],
+                                                                        "IntervalSeconds":  30,
+                                                                        "MaxAttempts":  1,
+                                                                        "BackoffRate":  1
+                                                                    }
+                                                                ],
+                                                      "Catch":  [
+                                                                    {
+                                                                        "ErrorEquals":  [
+                                                                                            "States.ALL"
+                                                                                        ],
+                                                                        "ResultPath":  "$.error",
+                                                                        "Next":  "NotifyFailure"
+                                                                    }
+                                                                ],
+                                                      "Next":  "Bronze_inpatient_claims"
+                                                  },
+                   "Bronze_inpatient_claims":  {
+                                                   "Type":  "Task",
+                                                   "Resource":  "arn:aws:states:::lambda:invoke",
+                                                   "Parameters":  {
+                                                                      "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                      "Payload":  {
+                                                                                      "sql_key":  "scripts/sql/bronze_incremental/bronze_insert_inpatient_claims.sql"
+                                                                                  }
+                                                                  },
+                                                   "ResultSelector":  {
+                                                                          "result.$":  "$.Payload"
+                                                                      },
+                                                   "ResultPath":  "$.last",
+                                                   "TimeoutSeconds":  1000,
+                                                   "Retry":  [
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "Lambda.ServiceException",
+                                                                                         "Lambda.AWSLambdaException",
+                                                                                         "Lambda.SdkClientException",
+                                                                                         "Lambda.TooManyRequestsException"
+                                                                                     ],
+                                                                     "IntervalSeconds":  5,
+                                                                     "MaxAttempts":  3,
+                                                                     "BackoffRate":  2
+                                                                 },
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "RuntimeError"
+                                                                                     ],
+                                                                     "IntervalSeconds":  30,
+                                                                     "MaxAttempts":  1,
+                                                                     "BackoffRate":  1
+                                                                 }
+                                                             ],
+                                                   "Catch":  [
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "States.ALL"
+                                                                                     ],
+                                                                     "ResultPath":  "$.error",
+                                                                     "Next":  "NotifyFailure"
+                                                                 }
+                                                             ],
+                                                   "Next":  "Bronze_outpatient_claims"
+                                               },
+                   "Bronze_outpatient_claims":  {
+                                                    "Type":  "Task",
+                                                    "Resource":  "arn:aws:states:::lambda:invoke",
+                                                    "Parameters":  {
+                                                                       "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                       "Payload":  {
+                                                                                       "sql_key":  "scripts/sql/bronze_incremental/bronze_insert_outpatient_claims.sql"
+                                                                                   }
+                                                                   },
+                                                    "ResultSelector":  {
+                                                                           "result.$":  "$.Payload"
+                                                                       },
+                                                    "ResultPath":  "$.last",
+                                                    "TimeoutSeconds":  1000,
+                                                    "Retry":  [
+                                                                  {
+                                                                      "ErrorEquals":  [
+                                                                                          "Lambda.ServiceException",
+                                                                                          "Lambda.AWSLambdaException",
+                                                                                          "Lambda.SdkClientException",
+                                                                                          "Lambda.TooManyRequestsException"
+                                                                                      ],
+                                                                      "IntervalSeconds":  5,
+                                                                      "MaxAttempts":  3,
+                                                                      "BackoffRate":  2
+                                                                  },
+                                                                  {
+                                                                      "ErrorEquals":  [
+                                                                                          "RuntimeError"
+                                                                                      ],
+                                                                      "IntervalSeconds":  30,
+                                                                      "MaxAttempts":  1,
+                                                                      "BackoffRate":  1
+                                                                  }
+                                                              ],
+                                                    "Catch":  [
+                                                                  {
+                                                                      "ErrorEquals":  [
+                                                                                          "States.ALL"
+                                                                                      ],
+                                                                      "ResultPath":  "$.error",
+                                                                      "Next":  "NotifyFailure"
+                                                                  }
+                                                              ],
+                                                    "Next":  "Bronze_prescription_drug_events"
+                                                },
+                   "Bronze_prescription_drug_events":  {
+                                                           "Type":  "Task",
+                                                           "Resource":  "arn:aws:states:::lambda:invoke",
+                                                           "Parameters":  {
+                                                                              "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                              "Payload":  {
+                                                                                              "sql_key":  "scripts/sql/bronze_incremental/bronze_insert_prescription_drug_events.sql"
+                                                                                          }
+                                                                          },
+                                                           "ResultSelector":  {
+                                                                                  "result.$":  "$.Payload"
+                                                                              },
+                                                           "ResultPath":  "$.last",
+                                                           "TimeoutSeconds":  1000,
+                                                           "Retry":  [
+                                                                         {
+                                                                             "ErrorEquals":  [
+                                                                                                 "Lambda.ServiceException",
+                                                                                                 "Lambda.AWSLambdaException",
+                                                                                                 "Lambda.SdkClientException",
+                                                                                                 "Lambda.TooManyRequestsException"
+                                                                                             ],
+                                                                             "IntervalSeconds":  5,
+                                                                             "MaxAttempts":  3,
+                                                                             "BackoffRate":  2
+                                                                         },
+                                                                         {
+                                                                             "ErrorEquals":  [
+                                                                                                 "RuntimeError"
+                                                                                             ],
+                                                                             "IntervalSeconds":  30,
+                                                                             "MaxAttempts":  1,
+                                                                             "BackoffRate":  1
+                                                                         }
+                                                                     ],
+                                                           "Catch":  [
+                                                                         {
+                                                                             "ErrorEquals":  [
+                                                                                                 "States.ALL"
+                                                                                             ],
+                                                                             "ResultPath":  "$.error",
+                                                                             "Next":  "NotifyFailure"
+                                                                         }
+                                                                     ],
+                                                           "Next":  "Bronze_carrier_claims"
+                                                       },
+                   "Bronze_carrier_claims":  {
+                                                 "Type":  "Task",
+                                                 "Resource":  "arn:aws:states:::lambda:invoke",
+                                                 "Parameters":  {
+                                                                    "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                    "Payload":  {
+                                                                                    "sql_key":  "scripts/sql/bronze_incremental/bronze_insert_carrier_claims.sql"
+                                                                                }
+                                                                },
+                                                 "ResultSelector":  {
+                                                                        "result.$":  "$.Payload"
+                                                                    },
+                                                 "ResultPath":  "$.last",
+                                                 "TimeoutSeconds":  1000,
+                                                 "Retry":  [
+                                                               {
+                                                                   "ErrorEquals":  [
+                                                                                       "Lambda.ServiceException",
+                                                                                       "Lambda.AWSLambdaException",
+                                                                                       "Lambda.SdkClientException",
+                                                                                       "Lambda.TooManyRequestsException"
+                                                                                   ],
+                                                                   "IntervalSeconds":  5,
+                                                                   "MaxAttempts":  3,
+                                                                   "BackoffRate":  2
+                                                               },
+                                                               {
+                                                                   "ErrorEquals":  [
+                                                                                       "RuntimeError"
+                                                                                   ],
+                                                                   "IntervalSeconds":  30,
+                                                                   "MaxAttempts":  1,
+                                                                   "BackoffRate":  1
+                                                               }
+                                                           ],
+                                                 "Catch":  [
+                                                               {
+                                                                   "ErrorEquals":  [
+                                                                                       "States.ALL"
+                                                                                   ],
+                                                                   "ResultPath":  "$.error",
+                                                                   "Next":  "NotifyFailure"
+                                                               }
+                                                           ],
+                                                 "Next":  "Silver_beneficiary_summary"
+                                             }
                }
 }
