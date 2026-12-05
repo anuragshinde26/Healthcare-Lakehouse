@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StartAndListOnlyThisPipeline",
+      "Effect": "Allow",
+      "Action": ["states:StartExecution", "states:ListExecutions"],
+      "Resource": "arn:aws:states:REGION_NAME:ACCOUNT_ID:stateMachine:lakehouse-pipeline"
+    },
+    {
+      "Sid": "CreateOwnLogGroup",
+      "Effect": "Allow",
+      "Action": "logs:CreateLogGroup",
+      "Resource": "arn:aws:logs:REGION_NAME:ACCOUNT_ID:log-group:/aws/lambda/lakehouse-trigger"
+    },
+    {
+      "Sid": "WriteOwnLogs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:REGION_NAME:ACCOUNT_ID:log-group:/aws/lambda/lakehouse-trigger:*"
+    }
+  ]
+}
