@@ -1,0 +1,10 @@
+== readmission (sample 1) ==
+admission_year|stays|readmissions|same_day|rate_excl_same_day
+2008|27574|4048|193|0.1398
+2009|25203|2013|73|0.077
+2010|13556|641|22|0.0457
+== length of stay (sample 1) ==
+admission_year|claims|with_los|avg_los
+2008|27679|27679|5.75
+2009|25243|25243|5.748
+2010|13570|13570|5.48
