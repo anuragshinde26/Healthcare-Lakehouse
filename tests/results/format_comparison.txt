@@ -1,0 +1,15 @@
+# File: tests/results/format_comparison.txt
+# What it does: same queries on Sample 1 carrier claims as CSV, plain Parquet and partitioned Parquet. Cost = data scanned x 5 USD per TB (10 MB minimum per query). Equal ResultHash within a query = same answer.
+
+
+Format              Query        Status    ScannedMB Seconds CostUSD ResultHash
+------              -----        ------    --------- ------- ------- ----------
+CSV                 Q1 all years SUCCEEDED    2358.5     1.9 0.01237 746D73C6  
+Parquet             Q1 all years SUCCEEDED      32.7     0.8 0.00017 746D73C6  
+Parquet partitioned Q1 all years SUCCEEDED      31.7     0.9 0.00017 746D73C6  
+CSV                 Q2 year 2009 SUCCEEDED    2358.5     1.7 0.01237 F2C4C2DD  
+Parquet             Q2 year 2009 SUCCEEDED      32.7     0.9 0.00017 F2C4C2DD  
+Parquet partitioned Q2 year 2009 SUCCEEDED      12.5       1   7E-05 F2C4C2DD  
+
+
+
