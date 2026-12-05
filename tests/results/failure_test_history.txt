@@ -1,0 +1,52 @@
+# File: tests/results/failure_test_history.txt
+# What it does: evidence of the deliberate-failure test. The Silver inpatient quality gate was made impossible (threshold 0.0001); the pipeline stopped with FAILED and sent the failure email. Account number removed.
+
+Execution (status, start, stop):
+FAILED	2026-12-05T15:58:40.139000+05:30	2026-12-05T16:02:28.633000+05:30
+
+Event history (id, type, time):
+1	ExecutionStarted	2026-12-05T15:58:40.139000+05:30
+2	TaskStateEntered	2026-12-05T15:58:40.158000+05:30
+3	TaskScheduled	2026-12-05T15:58:40.158000+05:30
+4	TaskStarted	2026-12-05T15:58:40.202000+05:30
+5	TaskSucceeded	2026-12-05T15:59:06.028000+05:30
+6	TaskStateExited	2026-12-05T15:59:06.041000+05:30
+7	TaskStateEntered	2026-12-05T15:59:06.041000+05:30
+8	TaskScheduled	2026-12-05T15:59:06.041000+05:30
+9	TaskStarted	2026-12-05T15:59:06.085000+05:30
+10	TaskSucceeded	2026-12-05T15:59:28.100000+05:30
+11	TaskStateExited	2026-12-05T15:59:28.113000+05:30
+12	TaskStateEntered	2026-12-05T15:59:28.113000+05:30
+13	TaskScheduled	2026-12-05T15:59:28.113000+05:30
+14	TaskStarted	2026-12-05T15:59:28.160000+05:30
+15	TaskSucceeded	2026-12-05T16:00:14.370000+05:30
+16	TaskStateExited	2026-12-05T16:00:14.391000+05:30
+17	TaskStateEntered	2026-12-05T16:00:14.391000+05:30
+18	TaskScheduled	2026-12-05T16:00:14.391000+05:30
+19	TaskStarted	2026-12-05T16:00:14.423000+05:30
+20	TaskSucceeded	2026-12-05T16:01:00.711000+05:30
+21	TaskStateExited	2026-12-05T16:01:00.724000+05:30
+22	TaskStateEntered	2026-12-05T16:01:00.724000+05:30
+23	TaskScheduled	2026-12-05T16:01:00.724000+05:30
+24	TaskStarted	2026-12-05T16:01:00.761000+05:30
+25	TaskSucceeded	2026-12-05T16:02:05.469000+05:30
+26	TaskStateExited	2026-12-05T16:02:05.485000+05:30
+27	TaskStateEntered	2026-12-05T16:02:05.485000+05:30
+28	TaskScheduled	2026-12-05T16:02:05.485000+05:30
+29	TaskStarted	2026-12-05T16:02:05.525000+05:30
+30	TaskFailed	2026-12-05T16:02:28.471000+05:30
+31	TaskStateExited	2026-12-05T16:02:28.486000+05:30
+32	TaskStateEntered	2026-12-05T16:02:28.486000+05:30
+33	TaskScheduled	2026-12-05T16:02:28.486000+05:30
+34	TaskStarted	2026-12-05T16:02:28.525000+05:30
+35	TaskSucceeded	2026-12-05T16:02:28.589000+05:30
+36	TaskStateExited	2026-12-05T16:02:28.609000+05:30
+37	FailStateEntered	2026-12-05T16:02:28.609000+05:30
+38	ExecutionFailed	2026-12-05T16:02:28.633000+05:30
+
+States entered, in order:
+Silver_beneficiary_summary	Silver_inpatient_claims	Silver_outpatient_claims	Silver_prescription_drug_events	Silver_carrier_claims	SilverChecks	NotifyFailure	PipelineFailed
+
+Failed task error (from the execution history):
+AssertionError: checks failed: inpatient_claims_quality_gate (raised by check_assertions.py)
+Restore: real silver_checks.sql re-uploaded (SHA256 hash identical to the repo file); the next run SUCCEEDED.
