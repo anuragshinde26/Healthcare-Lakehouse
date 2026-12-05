@@ -1,13 +1,15 @@
+# File: tests/results/silver_reconciliation.txt
+# What it shows: proof that silver rows + quarantine rows + removed duplicates = bronze rows, per table and sample. Every match must be true.
 table|sample_id|bronze_rows|dup_rows|silver_rows|quarantine_rows|match
 beneficiary_summary|1|343644|0|343644|0|true
 beneficiary_summary|2|343858|0|343858|0|true
 beneficiary_summary|3|343846|0|343846|0|true
-inpatient_claims|1|66773|0|66426|347|true
-inpatient_claims|2|66494|0|66172|322|true
-inpatient_claims|3|66672|0|66285|387|true
-outpatient_claims|1|790790|0|776664|14126|true
-outpatient_claims|2|792562|0|778480|14082|true
-outpatient_claims|3|792415|0|778333|14082|true
+inpatient_claims|1|66773|0|66718|55|true
+inpatient_claims|2|66494|0|66436|58|true
+inpatient_claims|3|66672|0|66600|72|true
+outpatient_claims|1|790790|0|776976|13814|true
+outpatient_claims|2|792562|0|778809|13753|true
+outpatient_claims|3|792415|0|778630|13785|true
 prescription_drug_events|1|5552421|0|5552421|0|true
 prescription_drug_events|2|5561154|0|5561154|0|true
 prescription_drug_events|3|5557147|0|5557147|0|true

@@ -35,3 +35,8 @@ Source: Silver tables built from CMS DE-SynPUF Samples 1-3 (synthetic data; KPIs
 
 ## Data quality results
 - Table gold_dq_results: per table, sample and rule: rows_failed, rows_checked and pct_failed. The rule text comes from the quarantine tables, whose rows keep their rule_id and reason_text.
+
+## Date window rule and year assignment (updated)
+- A claim is rejected only if it lies entirely outside 2008-2010 or has no usable date. Its start falls back to the admission date (inpatient) or the end date (outpatient), and its end falls back to the discharge date or the start date. This keeps stays that begin in 2007 and end in 2008.
+- Claims are assigned to the year in which they start; starts before 2008 are assigned to 2008 (the first year of the window).
+- The readmission and length-of-stay KPIs report admission years 2008-2010 only. Stays admitted in 2007 stay in the data as the previous stay of later admissions.

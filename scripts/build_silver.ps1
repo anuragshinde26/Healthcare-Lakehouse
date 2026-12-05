@@ -18,8 +18,8 @@ $intCols = 'clm_utlztn_day_cnt','bene_hi_cvrage_tot_mons','bene_smi_cvrage_tot_m
            'bene_hmo_cvrage_tot_mons','plan_cvrg_mos_num','days_suply_num'
 function Cast-Expr([string]$col) {
   if ($col -in 'source_file','load_ts','batch_id') { return $col }
-  if ($col -match '_dt$')                          { return "CAST(try(date_parse(nullif(trim($col),''),'%Y%m%d')) AS date)" }
-  if ($col -match '_amt$|_am$|^(medreimb|benres|pppymt)_') { return "try_cast(nullif(trim($col),'') AS decimal(12,2))" }
+  if ($col -match '_dt(_[0-9]+)?$')                          { return "CAST(try(date_parse(nullif(trim($col),''),'%Y%m%d')) AS date)" }
+  if ($col -match '_amt(_[0-9]+)?$|_am$|^(medreimb|benres|pppymt)_') { return "try_cast(nullif(trim($col),'') AS decimal(12,2))" }
   if ($col -eq 'qty_dspnsd_num')                   { return "try_cast(nullif(trim($col),'') AS decimal(12,3))" }
   if ($col -in $intCols -or $col -match '^sp_(alzhdmta|chf|chrnkidn|cncr|copd|depressn|diabetes|ischmcht|osteoprs|ra_oa|strketia)$') {
                                                      return "try_cast(nullif(trim($col),'') AS integer)" }
@@ -30,6 +30,7 @@ function Miss([string]$c)    { "nullif(trim($c),'') IS NULL" }
 function BadAmt([string]$c)  { "(nullif(trim($c),'') IS NOT NULL AND coalesce(try_cast(trim($c) AS decimal(12,2)),-1) < 0)" }
 function BadRange([string]$c){ "coalesce(CAST($(D $c) AS date) NOT BETWEEN DATE '2008-01-01' AND DATE '2010-12-31', true)" }
 $yr     = "regexp_extract(source_file,'_(20[0-9]{2})_',1)"
+function OverlapX([string]$startExpr, [string]$endExpr) { "coalesce(NOT (CAST($endExpr AS date) >= DATE '2008-01-01' AND CAST($startExpr AS date) <= DATE '2010-12-31'), true)" }
 $orphan = "bene_match IS NULL"
 $orphanReason = "desynpuf_id not found in beneficiary summary (same sample)"
 
@@ -43,11 +44,11 @@ $cfg = @{
    @('IP_002', "$(D 'clm_admsn_dt') IS NULL", 'admission date missing or unparseable'),
    @('IP_003', "$(D 'nch_bene_dschrg_dt') < $(D 'clm_admsn_dt')", 'discharge before admission'),
    @('IP_004', (BadAmt 'clm_pmt_amt'), 'payment amount negative or not numeric'),
-   @('IP_005', (BadRange 'clm_from_dt'), 'claim start date missing or outside 2008-2010'),
+   @('IP_005', (OverlapX "coalesce($(D 'clm_from_dt'), $(D 'clm_admsn_dt'))" "coalesce($(D 'nch_bene_dschrg_dt'), $(D 'clm_from_dt'))"), 'claim lies entirely outside 2008-2010 or has no usable dates'),
    @('IP_006', $orphan, $orphanReason)) }
  outpatient_claims = @{ key="desynpuf_id, clm_id, segment, sample_id"; need=@('desynpuf_id','clm_id','segment','clm_from_dt','clm_pmt_amt'); rules=@(
    @('OP_001', "$(Miss 'desynpuf_id') OR $(Miss 'clm_id')", 'desynpuf_id or clm_id missing'),
-   @('OP_002', (BadRange 'clm_from_dt'), 'claim start date missing or outside 2008-2010'),
+   @('OP_002', (OverlapX "coalesce($(D 'clm_from_dt'), $(D 'clm_thru_dt'))" "coalesce($(D 'clm_thru_dt'), $(D 'clm_from_dt'))"), 'claim lies entirely outside 2008-2010 or has no usable dates'),
    @('OP_003', (BadAmt 'clm_pmt_amt'), 'payment amount negative or not numeric'),
    @('OP_004', $orphan, $orphanReason)) }
  prescription_drug_events = @{ key="desynpuf_id, pde_id, sample_id"; need=@('desynpuf_id','pde_id','srvc_dt','tot_rx_cst_amt'); rules=@(
@@ -140,4 +141,6 @@ ORDER BY a.sample_id
 "@
   Query-Athena $sql | Select-Object -Skip 1
 }
+
+
 

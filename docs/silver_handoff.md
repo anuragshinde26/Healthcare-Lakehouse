@@ -11,7 +11,7 @@ Silver rows + quarantine rows + removed duplicates = Bronze rows for every table
 - S3: silver/TABLE/ and quarantine/TABLE/ (Parquet, partitioned by sample_id)
 - Athena database lakehouse: tables silver_TABLE and quarantine_TABLE
 - SQL generator: scripts/build_silver.ps1, generated SQL in sql/silver/
-- Draft rules (placeholders): rules/quality_rules_draft.csv
+- Draft rules (placeholders): rules/quality_rules.csv
 ## What I need from you
 1. Final quality_rules.csv (replace my draft; keep rule IDs if you can)
 2. Decision on edge cases: claims starting in 2007 (reject or warn), negative payment amounts (adjustments or errors), blank claim start dates
@@ -27,4 +27,5 @@ Silver rows + quarantine rows + removed duplicates = Bronze rows for every table
 - Inpatient quarantine about 0.5% (negative payments, claim start in 2007, blank start dates)
 - Outpatient quarantine about 1.8%: about 11,000 rows per sample have no claim start or end date; about 300 start in 2007; about 2,500 have negative payments
 - Beneficiary, drug events and carrier: nothing quarantined; dates fall within 2008-2010 and amounts are not negative
+
 
