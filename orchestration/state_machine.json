@@ -1,5 +1,0 @@
-{
-  "Comment": "TODO: Bronze -> Silver -> reconcile gate -> Gold, with retries and a failure alarm",
-  "StartAt": "Placeholder",
-  "States": { "Placeholder": { "Type": "Pass", "End": true } }
-}
