@@ -18,3 +18,7 @@ __pycache__/
 
 # keep the quality rules file (data CSVs stay ignored)
 !rules/*.csv
+
+*.zip
+
+*.zip

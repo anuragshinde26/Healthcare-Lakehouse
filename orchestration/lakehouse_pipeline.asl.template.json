@@ -1,0 +1,813 @@
+{
+    "Comment":  "Lakehouse: rebuild Silver, check, rebuild Gold, check, notify. Stops and emails on any failure.",
+    "StartAt":  "Silver_beneficiary_summary",
+    "States":  {
+                   "Silver_beneficiary_summary":  {
+                                                      "Type":  "Task",
+                                                      "Resource":  "arn:aws:states:::lambda:invoke",
+                                                      "Parameters":  {
+                                                                         "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                         "Payload":  {
+                                                                                         "sql_key":  "scripts/sql/silver/beneficiary_summary.sql"
+                                                                                     }
+                                                                     },
+                                                      "ResultSelector":  {
+                                                                             "result.$":  "$.Payload"
+                                                                         },
+                                                      "ResultPath":  "$.last",
+                                                      "TimeoutSeconds":  1000,
+                                                      "Retry":  [
+                                                                    {
+                                                                        "ErrorEquals":  [
+                                                                                            "Lambda.ServiceException",
+                                                                                            "Lambda.AWSLambdaException",
+                                                                                            "Lambda.SdkClientException",
+                                                                                            "Lambda.TooManyRequestsException"
+                                                                                        ],
+                                                                        "IntervalSeconds":  5,
+                                                                        "MaxAttempts":  3,
+                                                                        "BackoffRate":  2
+                                                                    },
+                                                                    {
+                                                                        "ErrorEquals":  [
+                                                                                            "RuntimeError"
+                                                                                        ],
+                                                                        "IntervalSeconds":  30,
+                                                                        "MaxAttempts":  1,
+                                                                        "BackoffRate":  1
+                                                                    }
+                                                                ],
+                                                      "Catch":  [
+                                                                    {
+                                                                        "ErrorEquals":  [
+                                                                                            "States.ALL"
+                                                                                        ],
+                                                                        "ResultPath":  "$.error",
+                                                                        "Next":  "NotifyFailure"
+                                                                    }
+                                                                ],
+                                                      "Next":  "Silver_inpatient_claims"
+                                                  },
+                   "Silver_inpatient_claims":  {
+                                                   "Type":  "Task",
+                                                   "Resource":  "arn:aws:states:::lambda:invoke",
+                                                   "Parameters":  {
+                                                                      "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                      "Payload":  {
+                                                                                      "sql_key":  "scripts/sql/silver/inpatient_claims.sql"
+                                                                                  }
+                                                                  },
+                                                   "ResultSelector":  {
+                                                                          "result.$":  "$.Payload"
+                                                                      },
+                                                   "ResultPath":  "$.last",
+                                                   "TimeoutSeconds":  1000,
+                                                   "Retry":  [
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "Lambda.ServiceException",
+                                                                                         "Lambda.AWSLambdaException",
+                                                                                         "Lambda.SdkClientException",
+                                                                                         "Lambda.TooManyRequestsException"
+                                                                                     ],
+                                                                     "IntervalSeconds":  5,
+                                                                     "MaxAttempts":  3,
+                                                                     "BackoffRate":  2
+                                                                 },
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "RuntimeError"
+                                                                                     ],
+                                                                     "IntervalSeconds":  30,
+                                                                     "MaxAttempts":  1,
+                                                                     "BackoffRate":  1
+                                                                 }
+                                                             ],
+                                                   "Catch":  [
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "States.ALL"
+                                                                                     ],
+                                                                     "ResultPath":  "$.error",
+                                                                     "Next":  "NotifyFailure"
+                                                                 }
+                                                             ],
+                                                   "Next":  "Silver_outpatient_claims"
+                                               },
+                   "Silver_outpatient_claims":  {
+                                                    "Type":  "Task",
+                                                    "Resource":  "arn:aws:states:::lambda:invoke",
+                                                    "Parameters":  {
+                                                                       "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                       "Payload":  {
+                                                                                       "sql_key":  "scripts/sql/silver/outpatient_claims.sql"
+                                                                                   }
+                                                                   },
+                                                    "ResultSelector":  {
+                                                                           "result.$":  "$.Payload"
+                                                                       },
+                                                    "ResultPath":  "$.last",
+                                                    "TimeoutSeconds":  1000,
+                                                    "Retry":  [
+                                                                  {
+                                                                      "ErrorEquals":  [
+                                                                                          "Lambda.ServiceException",
+                                                                                          "Lambda.AWSLambdaException",
+                                                                                          "Lambda.SdkClientException",
+                                                                                          "Lambda.TooManyRequestsException"
+                                                                                      ],
+                                                                      "IntervalSeconds":  5,
+                                                                      "MaxAttempts":  3,
+                                                                      "BackoffRate":  2
+                                                                  },
+                                                                  {
+                                                                      "ErrorEquals":  [
+                                                                                          "RuntimeError"
+                                                                                      ],
+                                                                      "IntervalSeconds":  30,
+                                                                      "MaxAttempts":  1,
+                                                                      "BackoffRate":  1
+                                                                  }
+                                                              ],
+                                                    "Catch":  [
+                                                                  {
+                                                                      "ErrorEquals":  [
+                                                                                          "States.ALL"
+                                                                                      ],
+                                                                      "ResultPath":  "$.error",
+                                                                      "Next":  "NotifyFailure"
+                                                                  }
+                                                              ],
+                                                    "Next":  "Silver_prescription_drug_events"
+                                                },
+                   "Silver_prescription_drug_events":  {
+                                                           "Type":  "Task",
+                                                           "Resource":  "arn:aws:states:::lambda:invoke",
+                                                           "Parameters":  {
+                                                                              "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                              "Payload":  {
+                                                                                              "sql_key":  "scripts/sql/silver/prescription_drug_events.sql"
+                                                                                          }
+                                                                          },
+                                                           "ResultSelector":  {
+                                                                                  "result.$":  "$.Payload"
+                                                                              },
+                                                           "ResultPath":  "$.last",
+                                                           "TimeoutSeconds":  1000,
+                                                           "Retry":  [
+                                                                         {
+                                                                             "ErrorEquals":  [
+                                                                                                 "Lambda.ServiceException",
+                                                                                                 "Lambda.AWSLambdaException",
+                                                                                                 "Lambda.SdkClientException",
+                                                                                                 "Lambda.TooManyRequestsException"
+                                                                                             ],
+                                                                             "IntervalSeconds":  5,
+                                                                             "MaxAttempts":  3,
+                                                                             "BackoffRate":  2
+                                                                         },
+                                                                         {
+                                                                             "ErrorEquals":  [
+                                                                                                 "RuntimeError"
+                                                                                             ],
+                                                                             "IntervalSeconds":  30,
+                                                                             "MaxAttempts":  1,
+                                                                             "BackoffRate":  1
+                                                                         }
+                                                                     ],
+                                                           "Catch":  [
+                                                                         {
+                                                                             "ErrorEquals":  [
+                                                                                                 "States.ALL"
+                                                                                             ],
+                                                                             "ResultPath":  "$.error",
+                                                                             "Next":  "NotifyFailure"
+                                                                         }
+                                                                     ],
+                                                           "Next":  "Silver_carrier_claims"
+                                                       },
+                   "Silver_carrier_claims":  {
+                                                 "Type":  "Task",
+                                                 "Resource":  "arn:aws:states:::lambda:invoke",
+                                                 "Parameters":  {
+                                                                    "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                    "Payload":  {
+                                                                                    "sql_key":  "scripts/sql/silver/carrier_claims.sql"
+                                                                                }
+                                                                },
+                                                 "ResultSelector":  {
+                                                                        "result.$":  "$.Payload"
+                                                                    },
+                                                 "ResultPath":  "$.last",
+                                                 "TimeoutSeconds":  1000,
+                                                 "Retry":  [
+                                                               {
+                                                                   "ErrorEquals":  [
+                                                                                       "Lambda.ServiceException",
+                                                                                       "Lambda.AWSLambdaException",
+                                                                                       "Lambda.SdkClientException",
+                                                                                       "Lambda.TooManyRequestsException"
+                                                                                   ],
+                                                                   "IntervalSeconds":  5,
+                                                                   "MaxAttempts":  3,
+                                                                   "BackoffRate":  2
+                                                               },
+                                                               {
+                                                                   "ErrorEquals":  [
+                                                                                       "RuntimeError"
+                                                                                   ],
+                                                                   "IntervalSeconds":  30,
+                                                                   "MaxAttempts":  1,
+                                                                   "BackoffRate":  1
+                                                               }
+                                                           ],
+                                                 "Catch":  [
+                                                               {
+                                                                   "ErrorEquals":  [
+                                                                                       "States.ALL"
+                                                                                   ],
+                                                                   "ResultPath":  "$.error",
+                                                                   "Next":  "NotifyFailure"
+                                                               }
+                                                           ],
+                                                 "Next":  "SilverChecks"
+                                             },
+                   "SilverChecks":  {
+                                        "Type":  "Task",
+                                        "Resource":  "arn:aws:states:::lambda:invoke",
+                                        "Parameters":  {
+                                                           "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-check",
+                                                           "Payload":  {
+                                                                           "sql_key":  "scripts/sql/checks/silver_checks.sql"
+                                                                       }
+                                                       },
+                                        "ResultSelector":  {
+                                                               "result.$":  "$.Payload"
+                                                           },
+                                        "ResultPath":  "$.last",
+                                        "TimeoutSeconds":  1000,
+                                        "Retry":  [
+                                                      {
+                                                          "ErrorEquals":  [
+                                                                              "Lambda.ServiceException",
+                                                                              "Lambda.AWSLambdaException",
+                                                                              "Lambda.SdkClientException",
+                                                                              "Lambda.TooManyRequestsException"
+                                                                          ],
+                                                          "IntervalSeconds":  5,
+                                                          "MaxAttempts":  3,
+                                                          "BackoffRate":  2
+                                                      },
+                                                      {
+                                                          "ErrorEquals":  [
+                                                                              "RuntimeError"
+                                                                          ],
+                                                          "IntervalSeconds":  30,
+                                                          "MaxAttempts":  1,
+                                                          "BackoffRate":  1
+                                                      }
+                                                  ],
+                                        "Catch":  [
+                                                      {
+                                                          "ErrorEquals":  [
+                                                                              "States.ALL"
+                                                                          ],
+                                                          "ResultPath":  "$.error",
+                                                          "Next":  "NotifyFailure"
+                                                      }
+                                                  ],
+                                        "Next":  "gold_dim_date"
+                                    },
+                   "gold_dim_date":  {
+                                         "Type":  "Task",
+                                         "Resource":  "arn:aws:states:::lambda:invoke",
+                                         "Parameters":  {
+                                                            "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                            "Payload":  {
+                                                                            "sql_key":  "scripts/sql/gold/gold_dim_date.sql"
+                                                                        }
+                                                        },
+                                         "ResultSelector":  {
+                                                                "result.$":  "$.Payload"
+                                                            },
+                                         "ResultPath":  "$.last",
+                                         "TimeoutSeconds":  1000,
+                                         "Retry":  [
+                                                       {
+                                                           "ErrorEquals":  [
+                                                                               "Lambda.ServiceException",
+                                                                               "Lambda.AWSLambdaException",
+                                                                               "Lambda.SdkClientException",
+                                                                               "Lambda.TooManyRequestsException"
+                                                                           ],
+                                                           "IntervalSeconds":  5,
+                                                           "MaxAttempts":  3,
+                                                           "BackoffRate":  2
+                                                       },
+                                                       {
+                                                           "ErrorEquals":  [
+                                                                               "RuntimeError"
+                                                                           ],
+                                                           "IntervalSeconds":  30,
+                                                           "MaxAttempts":  1,
+                                                           "BackoffRate":  1
+                                                       }
+                                                   ],
+                                         "Catch":  [
+                                                       {
+                                                           "ErrorEquals":  [
+                                                                               "States.ALL"
+                                                                           ],
+                                                           "ResultPath":  "$.error",
+                                                           "Next":  "NotifyFailure"
+                                                       }
+                                                   ],
+                                         "Next":  "gold_dim_beneficiary"
+                                     },
+                   "gold_dim_beneficiary":  {
+                                                "Type":  "Task",
+                                                "Resource":  "arn:aws:states:::lambda:invoke",
+                                                "Parameters":  {
+                                                                   "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                   "Payload":  {
+                                                                                   "sql_key":  "scripts/sql/gold/gold_dim_beneficiary.sql"
+                                                                               }
+                                                               },
+                                                "ResultSelector":  {
+                                                                       "result.$":  "$.Payload"
+                                                                   },
+                                                "ResultPath":  "$.last",
+                                                "TimeoutSeconds":  1000,
+                                                "Retry":  [
+                                                              {
+                                                                  "ErrorEquals":  [
+                                                                                      "Lambda.ServiceException",
+                                                                                      "Lambda.AWSLambdaException",
+                                                                                      "Lambda.SdkClientException",
+                                                                                      "Lambda.TooManyRequestsException"
+                                                                                  ],
+                                                                  "IntervalSeconds":  5,
+                                                                  "MaxAttempts":  3,
+                                                                  "BackoffRate":  2
+                                                              },
+                                                              {
+                                                                  "ErrorEquals":  [
+                                                                                      "RuntimeError"
+                                                                                  ],
+                                                                  "IntervalSeconds":  30,
+                                                                  "MaxAttempts":  1,
+                                                                  "BackoffRate":  1
+                                                              }
+                                                          ],
+                                                "Catch":  [
+                                                              {
+                                                                  "ErrorEquals":  [
+                                                                                      "States.ALL"
+                                                                                  ],
+                                                                  "ResultPath":  "$.error",
+                                                                  "Next":  "NotifyFailure"
+                                                              }
+                                                          ],
+                                                "Next":  "gold_fact_inpatient_claim"
+                                            },
+                   "gold_fact_inpatient_claim":  {
+                                                     "Type":  "Task",
+                                                     "Resource":  "arn:aws:states:::lambda:invoke",
+                                                     "Parameters":  {
+                                                                        "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                        "Payload":  {
+                                                                                        "sql_key":  "scripts/sql/gold/gold_fact_inpatient_claim.sql"
+                                                                                    }
+                                                                    },
+                                                     "ResultSelector":  {
+                                                                            "result.$":  "$.Payload"
+                                                                        },
+                                                     "ResultPath":  "$.last",
+                                                     "TimeoutSeconds":  1000,
+                                                     "Retry":  [
+                                                                   {
+                                                                       "ErrorEquals":  [
+                                                                                           "Lambda.ServiceException",
+                                                                                           "Lambda.AWSLambdaException",
+                                                                                           "Lambda.SdkClientException",
+                                                                                           "Lambda.TooManyRequestsException"
+                                                                                       ],
+                                                                       "IntervalSeconds":  5,
+                                                                       "MaxAttempts":  3,
+                                                                       "BackoffRate":  2
+                                                                   },
+                                                                   {
+                                                                       "ErrorEquals":  [
+                                                                                           "RuntimeError"
+                                                                                       ],
+                                                                       "IntervalSeconds":  30,
+                                                                       "MaxAttempts":  1,
+                                                                       "BackoffRate":  1
+                                                                   }
+                                                               ],
+                                                     "Catch":  [
+                                                                   {
+                                                                       "ErrorEquals":  [
+                                                                                           "States.ALL"
+                                                                                       ],
+                                                                       "ResultPath":  "$.error",
+                                                                       "Next":  "NotifyFailure"
+                                                                   }
+                                                               ],
+                                                     "Next":  "gold_fact_outpatient_claim"
+                                                 },
+                   "gold_fact_outpatient_claim":  {
+                                                      "Type":  "Task",
+                                                      "Resource":  "arn:aws:states:::lambda:invoke",
+                                                      "Parameters":  {
+                                                                         "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                         "Payload":  {
+                                                                                         "sql_key":  "scripts/sql/gold/gold_fact_outpatient_claim.sql"
+                                                                                     }
+                                                                     },
+                                                      "ResultSelector":  {
+                                                                             "result.$":  "$.Payload"
+                                                                         },
+                                                      "ResultPath":  "$.last",
+                                                      "TimeoutSeconds":  1000,
+                                                      "Retry":  [
+                                                                    {
+                                                                        "ErrorEquals":  [
+                                                                                            "Lambda.ServiceException",
+                                                                                            "Lambda.AWSLambdaException",
+                                                                                            "Lambda.SdkClientException",
+                                                                                            "Lambda.TooManyRequestsException"
+                                                                                        ],
+                                                                        "IntervalSeconds":  5,
+                                                                        "MaxAttempts":  3,
+                                                                        "BackoffRate":  2
+                                                                    },
+                                                                    {
+                                                                        "ErrorEquals":  [
+                                                                                            "RuntimeError"
+                                                                                        ],
+                                                                        "IntervalSeconds":  30,
+                                                                        "MaxAttempts":  1,
+                                                                        "BackoffRate":  1
+                                                                    }
+                                                                ],
+                                                      "Catch":  [
+                                                                    {
+                                                                        "ErrorEquals":  [
+                                                                                            "States.ALL"
+                                                                                        ],
+                                                                        "ResultPath":  "$.error",
+                                                                        "Next":  "NotifyFailure"
+                                                                    }
+                                                                ],
+                                                      "Next":  "gold_fact_carrier_claim"
+                                                  },
+                   "gold_fact_carrier_claim":  {
+                                                   "Type":  "Task",
+                                                   "Resource":  "arn:aws:states:::lambda:invoke",
+                                                   "Parameters":  {
+                                                                      "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                      "Payload":  {
+                                                                                      "sql_key":  "scripts/sql/gold/gold_fact_carrier_claim.sql"
+                                                                                  }
+                                                                  },
+                                                   "ResultSelector":  {
+                                                                          "result.$":  "$.Payload"
+                                                                      },
+                                                   "ResultPath":  "$.last",
+                                                   "TimeoutSeconds":  1000,
+                                                   "Retry":  [
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "Lambda.ServiceException",
+                                                                                         "Lambda.AWSLambdaException",
+                                                                                         "Lambda.SdkClientException",
+                                                                                         "Lambda.TooManyRequestsException"
+                                                                                     ],
+                                                                     "IntervalSeconds":  5,
+                                                                     "MaxAttempts":  3,
+                                                                     "BackoffRate":  2
+                                                                 },
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "RuntimeError"
+                                                                                     ],
+                                                                     "IntervalSeconds":  30,
+                                                                     "MaxAttempts":  1,
+                                                                     "BackoffRate":  1
+                                                                 }
+                                                             ],
+                                                   "Catch":  [
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "States.ALL"
+                                                                                     ],
+                                                                     "ResultPath":  "$.error",
+                                                                     "Next":  "NotifyFailure"
+                                                                 }
+                                                             ],
+                                                   "Next":  "gold_inpatient_stay_flags"
+                                               },
+                   "gold_inpatient_stay_flags":  {
+                                                     "Type":  "Task",
+                                                     "Resource":  "arn:aws:states:::lambda:invoke",
+                                                     "Parameters":  {
+                                                                        "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                        "Payload":  {
+                                                                                        "sql_key":  "scripts/sql/gold/gold_inpatient_stay_flags.sql"
+                                                                                    }
+                                                                    },
+                                                     "ResultSelector":  {
+                                                                            "result.$":  "$.Payload"
+                                                                        },
+                                                     "ResultPath":  "$.last",
+                                                     "TimeoutSeconds":  1000,
+                                                     "Retry":  [
+                                                                   {
+                                                                       "ErrorEquals":  [
+                                                                                           "Lambda.ServiceException",
+                                                                                           "Lambda.AWSLambdaException",
+                                                                                           "Lambda.SdkClientException",
+                                                                                           "Lambda.TooManyRequestsException"
+                                                                                       ],
+                                                                       "IntervalSeconds":  5,
+                                                                       "MaxAttempts":  3,
+                                                                       "BackoffRate":  2
+                                                                   },
+                                                                   {
+                                                                       "ErrorEquals":  [
+                                                                                           "RuntimeError"
+                                                                                       ],
+                                                                       "IntervalSeconds":  30,
+                                                                       "MaxAttempts":  1,
+                                                                       "BackoffRate":  1
+                                                                   }
+                                                               ],
+                                                     "Catch":  [
+                                                                   {
+                                                                       "ErrorEquals":  [
+                                                                                           "States.ALL"
+                                                                                       ],
+                                                                       "ResultPath":  "$.error",
+                                                                       "Next":  "NotifyFailure"
+                                                                   }
+                                                               ],
+                                                     "Next":  "gold_kpi_readmission"
+                                                 },
+                   "gold_kpi_readmission":  {
+                                                "Type":  "Task",
+                                                "Resource":  "arn:aws:states:::lambda:invoke",
+                                                "Parameters":  {
+                                                                   "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                   "Payload":  {
+                                                                                   "sql_key":  "scripts/sql/gold/gold_kpi_readmission.sql"
+                                                                               }
+                                                               },
+                                                "ResultSelector":  {
+                                                                       "result.$":  "$.Payload"
+                                                                   },
+                                                "ResultPath":  "$.last",
+                                                "TimeoutSeconds":  1000,
+                                                "Retry":  [
+                                                              {
+                                                                  "ErrorEquals":  [
+                                                                                      "Lambda.ServiceException",
+                                                                                      "Lambda.AWSLambdaException",
+                                                                                      "Lambda.SdkClientException",
+                                                                                      "Lambda.TooManyRequestsException"
+                                                                                  ],
+                                                                  "IntervalSeconds":  5,
+                                                                  "MaxAttempts":  3,
+                                                                  "BackoffRate":  2
+                                                              },
+                                                              {
+                                                                  "ErrorEquals":  [
+                                                                                      "RuntimeError"
+                                                                                  ],
+                                                                  "IntervalSeconds":  30,
+                                                                  "MaxAttempts":  1,
+                                                                  "BackoffRate":  1
+                                                              }
+                                                          ],
+                                                "Catch":  [
+                                                              {
+                                                                  "ErrorEquals":  [
+                                                                                      "States.ALL"
+                                                                                  ],
+                                                                  "ResultPath":  "$.error",
+                                                                  "Next":  "NotifyFailure"
+                                                              }
+                                                          ],
+                                                "Next":  "gold_kpi_length_of_stay"
+                                            },
+                   "gold_kpi_length_of_stay":  {
+                                                   "Type":  "Task",
+                                                   "Resource":  "arn:aws:states:::lambda:invoke",
+                                                   "Parameters":  {
+                                                                      "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                      "Payload":  {
+                                                                                      "sql_key":  "scripts/sql/gold/gold_kpi_length_of_stay.sql"
+                                                                                  }
+                                                                  },
+                                                   "ResultSelector":  {
+                                                                          "result.$":  "$.Payload"
+                                                                      },
+                                                   "ResultPath":  "$.last",
+                                                   "TimeoutSeconds":  1000,
+                                                   "Retry":  [
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "Lambda.ServiceException",
+                                                                                         "Lambda.AWSLambdaException",
+                                                                                         "Lambda.SdkClientException",
+                                                                                         "Lambda.TooManyRequestsException"
+                                                                                     ],
+                                                                     "IntervalSeconds":  5,
+                                                                     "MaxAttempts":  3,
+                                                                     "BackoffRate":  2
+                                                                 },
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "RuntimeError"
+                                                                                     ],
+                                                                     "IntervalSeconds":  30,
+                                                                     "MaxAttempts":  1,
+                                                                     "BackoffRate":  1
+                                                                 }
+                                                             ],
+                                                   "Catch":  [
+                                                                 {
+                                                                     "ErrorEquals":  [
+                                                                                         "States.ALL"
+                                                                                     ],
+                                                                     "ResultPath":  "$.error",
+                                                                     "Next":  "NotifyFailure"
+                                                                 }
+                                                             ],
+                                                   "Next":  "gold_kpi_cost_by_condition_count"
+                                               },
+                   "gold_kpi_cost_by_condition_count":  {
+                                                            "Type":  "Task",
+                                                            "Resource":  "arn:aws:states:::lambda:invoke",
+                                                            "Parameters":  {
+                                                                               "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                                               "Payload":  {
+                                                                                               "sql_key":  "scripts/sql/gold/gold_kpi_cost_by_condition_count.sql"
+                                                                                           }
+                                                                           },
+                                                            "ResultSelector":  {
+                                                                                   "result.$":  "$.Payload"
+                                                                               },
+                                                            "ResultPath":  "$.last",
+                                                            "TimeoutSeconds":  1000,
+                                                            "Retry":  [
+                                                                          {
+                                                                              "ErrorEquals":  [
+                                                                                                  "Lambda.ServiceException",
+                                                                                                  "Lambda.AWSLambdaException",
+                                                                                                  "Lambda.SdkClientException",
+                                                                                                  "Lambda.TooManyRequestsException"
+                                                                                              ],
+                                                                              "IntervalSeconds":  5,
+                                                                              "MaxAttempts":  3,
+                                                                              "BackoffRate":  2
+                                                                          },
+                                                                          {
+                                                                              "ErrorEquals":  [
+                                                                                                  "RuntimeError"
+                                                                                              ],
+                                                                              "IntervalSeconds":  30,
+                                                                              "MaxAttempts":  1,
+                                                                              "BackoffRate":  1
+                                                                          }
+                                                                      ],
+                                                            "Catch":  [
+                                                                          {
+                                                                              "ErrorEquals":  [
+                                                                                                  "States.ALL"
+                                                                                              ],
+                                                                              "ResultPath":  "$.error",
+                                                                              "Next":  "NotifyFailure"
+                                                                          }
+                                                                      ],
+                                                            "Next":  "gold_dq_results"
+                                                        },
+                   "gold_dq_results":  {
+                                           "Type":  "Task",
+                                           "Resource":  "arn:aws:states:::lambda:invoke",
+                                           "Parameters":  {
+                                                              "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-run-sql",
+                                                              "Payload":  {
+                                                                              "sql_key":  "scripts/sql/gold/gold_dq_results.sql"
+                                                                          }
+                                                          },
+                                           "ResultSelector":  {
+                                                                  "result.$":  "$.Payload"
+                                                              },
+                                           "ResultPath":  "$.last",
+                                           "TimeoutSeconds":  1000,
+                                           "Retry":  [
+                                                         {
+                                                             "ErrorEquals":  [
+                                                                                 "Lambda.ServiceException",
+                                                                                 "Lambda.AWSLambdaException",
+                                                                                 "Lambda.SdkClientException",
+                                                                                 "Lambda.TooManyRequestsException"
+                                                                             ],
+                                                             "IntervalSeconds":  5,
+                                                             "MaxAttempts":  3,
+                                                             "BackoffRate":  2
+                                                         },
+                                                         {
+                                                             "ErrorEquals":  [
+                                                                                 "RuntimeError"
+                                                                             ],
+                                                             "IntervalSeconds":  30,
+                                                             "MaxAttempts":  1,
+                                                             "BackoffRate":  1
+                                                         }
+                                                     ],
+                                           "Catch":  [
+                                                         {
+                                                             "ErrorEquals":  [
+                                                                                 "States.ALL"
+                                                                             ],
+                                                             "ResultPath":  "$.error",
+                                                             "Next":  "NotifyFailure"
+                                                         }
+                                                     ],
+                                           "Next":  "GoldChecks"
+                                       },
+                   "GoldChecks":  {
+                                      "Type":  "Task",
+                                      "Resource":  "arn:aws:states:::lambda:invoke",
+                                      "Parameters":  {
+                                                         "FunctionName":  "arn:aws:lambda:REGION_NAME:ACCOUNT_ID:function:lakehouse-check",
+                                                         "Payload":  {
+                                                                         "sql_key":  "scripts/sql/checks/gold_checks.sql"
+                                                                     }
+                                                     },
+                                      "ResultSelector":  {
+                                                             "result.$":  "$.Payload"
+                                                         },
+                                      "ResultPath":  "$.last",
+                                      "TimeoutSeconds":  1000,
+                                      "Retry":  [
+                                                    {
+                                                        "ErrorEquals":  [
+                                                                            "Lambda.ServiceException",
+                                                                            "Lambda.AWSLambdaException",
+                                                                            "Lambda.SdkClientException",
+                                                                            "Lambda.TooManyRequestsException"
+                                                                        ],
+                                                        "IntervalSeconds":  5,
+                                                        "MaxAttempts":  3,
+                                                        "BackoffRate":  2
+                                                    },
+                                                    {
+                                                        "ErrorEquals":  [
+                                                                            "RuntimeError"
+                                                                        ],
+                                                        "IntervalSeconds":  30,
+                                                        "MaxAttempts":  1,
+                                                        "BackoffRate":  1
+                                                    }
+                                                ],
+                                      "Catch":  [
+                                                    {
+                                                        "ErrorEquals":  [
+                                                                            "States.ALL"
+                                                                        ],
+                                                        "ResultPath":  "$.error",
+                                                        "Next":  "NotifyFailure"
+                                                    }
+                                                ],
+                                      "Next":  "NotifySuccess"
+                                  },
+                   "NotifySuccess":  {
+                                         "Type":  "Task",
+                                         "Resource":  "arn:aws:states:::sns:publish",
+                                         "Parameters":  {
+                                                            "TopicArn":  "arn:aws:sns:REGION_NAME:ACCOUNT_ID:lakehouse-pipeline-alerts",
+                                                            "Subject":  "Lakehouse pipeline succeeded",
+                                                            "Message":  "Silver and Gold were rebuilt and every check passed."
+                                                        },
+                                         "End":  true
+                                     },
+                   "NotifyFailure":  {
+                                         "Type":  "Task",
+                                         "Resource":  "arn:aws:states:::sns:publish",
+                                         "Parameters":  {
+                                                            "TopicArn":  "arn:aws:sns:REGION_NAME:ACCOUNT_ID:lakehouse-pipeline-alerts",
+                                                            "Subject":  "Lakehouse pipeline FAILED",
+                                                            "Message.$":  "States.Format(\u0027Lakehouse pipeline stopped. Details: {}\u0027, States.JsonToString($.error))"
+                                                        },
+                                         "Next":  "PipelineFailed"
+                                     },
+                   "PipelineFailed":  {
+                                          "Type":  "Fail",
+                                          "Error":  "PipelineFailed",
+                                          "Cause":  "A step failed. See the alert email and the execution history."
+                                      }
+               }
+}
